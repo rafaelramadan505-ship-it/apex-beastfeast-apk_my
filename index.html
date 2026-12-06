@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apex Beastfeast: Infinite Frontier</title>
+<style>
+:root{--bg:#070a12;--p:#111827;--t:#eef2ff;--m:#8d9ab8;--a:#ffb020;--l:#2a3550;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--t);font:14px/1.4 "Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+button,input,select{font:inherit;color:var(--t);background:#1b2438;border:1px solid var(--l);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--a)}button:focus-visible,input:focus-visible{outline:2px solid var(--a)}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 30%,#1b2a4d,#05070d 70%);z-index:9;text-align:center;padding:16px}
+.ttl{font:900 clamp(30px,8vw,76px)/.95 Impact,"Arial Black",sans-serif;letter-spacing:2px;background:linear-gradient(#fff,#ffb020 60%,#ff5a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px #ff7a1a80)}
+.sub{font:700 clamp(14px,3vw,26px) Impact,sans-serif;letter-spacing:10px;color:#8fd3ff}
+.bar{width:min(480px,86vw);height:18px;border-radius:9px;background:#111a2e;border:1px solid var(--l);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#27d3ff,#ffb020)}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px;z-index:5;align-items:center}
+#hud .c{background:#0c1322cc;border:1px solid var(--l);border-radius:10px;padding:6px 10px}
+#bot{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px;z-index:7;justify-content:center;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#bot button.on{border-color:var(--a);background:#3a2a0a}
+#pan{position:fixed;inset:56px 8px 150px;background:#0b1120f2;border:1px solid var(--l);border-radius:14px;z-index:6;padding:12px;overflow:auto;display:none}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.cell{border:1px solid var(--l);border-radius:8px;padding:6px;font-size:12px;background:#0f172a}
+#rev{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:7;text-align:center;pointer-events:none;display:none}
+#rev b{font:900 clamp(26px,7vw,64px) Impact,sans-serif;letter-spacing:.18em;text-shadow:0 0 22px currentColor}
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;z-index:8;display:none}
+#chat{height:110px;overflow:auto;background:#060a14;border:1px solid var(--l);border-radius:8px;padding:6px;font-size:12px}
+.row button.on{border-color:var(--a);background:#3a2a0a}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="hud" style="display:none"></div>
+<div id="bot" style="display:none"></div>
+<div id="pan"></div><div id="rev"></div><div id="toast"></div>
+
+<div class="ov" id="ldg"><div class="ttl">APEX BEASTFEAST</div><div class="sub">INFINITE FRONTIER</div><div style="color:var(--m);font-size:13px">Developed by RAFZZDEV</div>
+<div class="bar"><i id="lb"></i></div><div id="lt" style="color:var(--m)">Preparing download...</div></div>
+
+<div class="ov" id="log" style="display:none"><div class="ttl">APEX BEASTFEAST</div><div class="sub">INFINITE FRONTIER</div><div style="color:var(--m);font-size:13px">Developed by RAFZZDEV</div>
+<input id="u" placeholder="Username" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+<div class="row"><button id="go">Login or Register</button><button id="guest">Play as Guest</button></div><div id="lm" style="color:#ff8a8a"></div></div>
+
+<script>
+const N="Rat,Mouse,Rabbit,Frog,Duck,Chicken,Pigeon,Sparrow,Squirrel,Hedgehog,Turtle,Lizard,Goat,Sheep,Pig,Cow,Horse,Donkey,Cat,Dog,Fox,Raccoon,Skunk,Otter,Beaver,Badger,Crow,Owl,Bat,Gecko,Newt,Toad,Crab,Snail,Bee,Ant,Eel,Seal,Penguin,Camel,Llama,Deer,Boar,Lynx,Coyote,Jackal,Hyena,Monkey,Baboon,Zebra,Giraffe,Ostrich,Flamingo,Parrot,Toucan,Peacock,Cobra,Python,Iguana,Chameleon,Panda,Koala,Kangaroo,Sloth,Armadillo,Meerkat,Mongoose,Wolf,Bison,Moose,Elk,Walrus,Seahorse,Octopus,Stingray,Crocodile,Hippo,Rhino,Leopard,Cheetah,Puma,Jaguar,Lion,Tiger,Bear,Gorilla,Orangutan,Elephant,Mammoth,Polar Bear,Orca,Shark,Eagle,Falcon,Condor,Komodo,Anaconda,Wolverine,Narwhal,Manticore,Griffin,Pegasus,Unicorn,Kraken,Hydra,Basilisk,Chimera,Cerberus,Phoenix,Thunderbird,Sphinx,Minotaur,Leviathan,Behemoth,Dragon,Wyvern,Fenrir,Garuda,Qilin,Jormungandr,Bahamut,Ouroboros,Nemean Lion,Roc,Cthulhu,Tarasque,Typhon,Ammit".split(",");
+const RN=["Common","Uncommon","Rare","Epic","Legendary","Mythic","Divine"],RC=["#9aa4b2","#4ade80","#38bdf8","#c084fc","#fbbf24","#fb7185","#ffffff"];
+const tier=i=>i<40?0:i<70?1:i<92?2:i<108?3:i<120?4:i<126?5:6;
+const F=[["Berry",1,10,"🍓"],["Meat",2,40,"🥩"],["Fish",3.5,120,"🐟"],["Golden Steak",6,400,"🥇"],["Mythic Feast",10,1500,"🍖"]];
+const BP="Verdant,Amber,Frozen,Crimson,Misty,Golden,Obsidian,Azure,Stormy,Silent".split(","),BS="Meadow,Dunes,Tundra,Jungle,Marsh,Canyon,Reef,Peaks,Grove,Wastes".split(",");
+const bn=b=>BP[(b-1)%10]+" "+BS[Math.floor((b-1)/10)];
+const $=id=>document.getElementById(id),cv=$("cv"),cx=cv.getContext("2d");
+let S=null,dev=false,zone=false,tab="",A=[],P=[],W=0,H=0,T=0,ev=null,srv="Solo",bc=null;
+const need=b=>Math.floor((b-1)*.8),uniq=()=>S.got.filter(x=>x>0).length;
+function rs(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}addEventListener("resize",rs);rs();
+function save(){if(S.guest)return;try{localStorage.setItem("apex_"+S.user,JSON.stringify(S))}catch(e){}}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)}
+/* loading */
+let mb=0;const lh=setInterval(()=>{mb=Math.min(55,mb+Math.random()*1.3);$("lb").style.width=mb/55*100+"%";
+$("lt").textContent=(mb<18?"Downloading terrain data":mb<36?"Downloading 128 creature models":mb<50?"Compiling HD shaders":"Finalizing world")+" - "+mb.toFixed(1)+" MB / 55.0 MB";
+if(mb>=55){clearInterval(lh);setTimeout(()=>{$("ldg").style.display="none";$("log").style.display="flex"},500)}},110);
+/* login */
+function start(name,guest,isDev){let d=null;try{d=JSON.parse(localStorage.getItem("apex_"+name))}catch(e){}
+S=d||{user:name,coins:60,food:[20,0,0,0,0],got:Array(128).fill(0),sel:0,biome:1};S.guest=guest;S.lv=S.lv||1;S.mx=Math.max(S.mx||1,S.biome);dev=isDev;initNet();
+$("log").style.display="none";$("hud").style.display="flex";$("bot").style.display="flex";zone=false;setup();hud();loop()}
+$("go").onclick=()=>{const u=$("u").value.trim(),p=$("pw").value;if(u.length<3||p.length<3){$("lm").textContent="Username and password need at least 3 characters.";return}
+if(u==="RAFZZDEV"){if(p==="RAFZZDEVORIGINAL")return start(u,false,true);$("lm").textContent="Wrong developer password.";return}
+try{const k="apex_pw_"+u,s=localStorage.getItem(k);if(s===null)localStorage.setItem(k,p);else if(s!==p){$("lm").textContent="Wrong password.";return}}catch(e){}
+start(u,false,false)};
+$("guest").onclick=()=>start("Guest"+(Math.random()*900+100|0),true,false);
+/* actions (no inline handlers) */
+const ACT={pn:v=>pn(v),sel:v=>{S.sel=+v;hud()},nb:v=>nb(+v),safe:()=>{zone=false;pn("");setup();hud()},enter,buy:v=>{const[i,n]=v.split(",");buy(+i,+n)},sell,solo:()=>joinSrv("Solo"),join:v=>joinSrv(v),prv:()=>{const c=($("pc").value||"").replace(/[^a-z0-9]/gi,"").slice(0,16);if(c)joinSrv("Private "+c,"p:"+c.toLowerCase())},ct:v=>{chTab=v;netp($("pan"))},lvl,sc,mk:mkev,mil:()=>{S.coins+=1e6;save();hud()},coins:()=>{S.coins+=10000;save();hud()},food:()=>{S.food=S.food.map(x=>x+50);save();hud()},endev:()=>{ev=null;hud()}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&S)ACT[b.dataset.a](b.dataset.v)});
+addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="position:fixed;top:60px;left:8px;right:8px;z-index:20;background:#400;color:#fff;padding:8px;border-radius:8px;font-size:12px";d.textContent="Error: "+e.message;document.body.appendChild(d)});
+/* hud */
+function hud(){const e=ev&&ev.until>Date.now()?` | EVENT: ${ev.name} x${ev.mult}`:"";
+$("hud").innerHTML=`<div class="c">👤 ${S.user}${dev?" (DEV)":""}</div><div class="c">⭐ Lv ${S.lv}</div><div class="c">🪙 ${S.coins}</div><div class="c">📖 ${uniq()}/128</div><div class="c">🌐 ${srv}${PL.length?" ("+PL.length+" online)":""}${e}</div>`;
+let b=`<button data-a="pn" data-v="shop">🛒 Shop</button><button data-a="pn" data-v="col">📖 Animals</button><button data-a="pn" data-v="net">🌐 Online</button><button data-a="pn" data-v="prof">⭐ Level</button>`+(dev?`<button data-a="pn" data-v="dev">🛠 Dev</button>`:"");
+if(zone){b+=F.map((f,i)=>`<button class="${S.sel==i?"on":""}" data-a="sel" data-v="${i}">${f[3]} ${S.food[i]}</button>`).join("")+`<button data-a="nb" data-v="-1">◀</button><button>Biome ${S.biome}/100</button><button data-a="nb" data-v="1">▶${S.biome>=S.mx&&S.biome<100&&!dev?" 🪙"+bcost(S.biome+1).toLocaleString("en-US"):""}</button><button data-a="safe">🏠 Safe Area</button>`}
+else b+=`<button data-a="enter" style="border-color:var(--a)">⚔ Enter Throw Zone (Biome ${S.biome})</button>`;
+$("bot").innerHTML=b;pres()}
+function pn(t){tab=tab===t?"":t;const p=$("pan");if(!tab){p.style.display="none";return}p.style.display="block";
+if(tab=="shop")p.innerHTML=`<h3>Safe Area Shop</h3>`+F.map((f,i)=>`<div class="row">${f[3]} <b>${f[0]}</b> power ${f[1]} - 🪙${f[2]} <button data-a="buy" data-v="${i},1">Buy 1</button><button data-a="buy" data-v="${i},10">Buy 10</button> (have ${S.food[i]})</div>`).join("")+`<div class="row"><button data-a="sell">Sell duplicate animals</button></div>`;
+else if(tab=="col")p.innerHTML=`<h3>Animal Index ${uniq()}/128</h3><div class="g">`+N.map((n,i)=>`<div class="cell" style="opacity:${S.got[i]?1:.4};border-color:${RC[tier(i)]}"><b style="color:${RC[tier(i)]}">${S.got[i]?n:"???"}</b><br>${RN[tier(i)]}<br>x${S.got[i]}</div>`).join("")+`</div>`;
+else if(tab=="net")netp(p);else if(tab=="prof")profp(p);else if(tab=="dev")devp(p)}
+function buy(i,n=1){const c=F[i][2]*n;if(S.coins<c)return toast("Not enough coins.");S.coins-=c;S.food[i]+=n;save();hud();pn(tab);pn("shop")}
+function sell(){let g=0;S.got.forEach((c,i)=>{if(c>1){g+=(c-1)*6*(tier(i)+1)**2;S.got[i]=1}});S.coins+=g;toast(g?`Sold duplicates for ${g} coins.`:"No duplicates to sell.");save();hud();pn("shop");pn("shop")}
+const bcost=b=>Math.round(50*b**1.8);let pend=0;
+function nb(d){const b=S.biome+d;if(b<1||b>100)return;pend=pend==b?pend:0;
+if(b>S.mx&&!dev){const c=bcost(b);if(S.coins<c)return toast(`Biome ${b} costs ${c.toLocaleString("en-US")} coins.`);if(pend!=b){pend=b;return toast(`Tap again to pay ${c.toLocaleString("en-US")} coins for Biome ${b}.`)}S.coins-=c;pend=0;toast(`Biome ${b} unlocked!`)}
+S.mx=Math.max(S.mx,b);S.biome=b;save();setup();hud()}
+function enter(){zone=true;pn("");pn("");$("pan").style.display="none";tab="";setup();hud()}
+/* online */
+const SV=["Asia 1","Asia 2","Europe 1","Europe 2","US East","US West","Apex Arena","Beast Haven"];
+let R=null,gr=null,sr=null,PL=[],chTab="g",bub={},pres0="";const logs={g:[],s:[]},FX=.2+Math.random()*.7,FY=.62+Math.random()*.25;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function say(k,m){const L=logs[k];L.push(m);if(L.length>50)L.shift();if(chTab==k&&tab=="net")paintChat()}
+function paintChat(){const c=$("chat");if(c){c.innerHTML=logs[chTab].join("<br>");c.scrollTop=9e9}}
+function rc(k,msg){const d=msg.data||{};if(msg.isMe)return;const m=String(d.m||"").slice(0,140);if(!m)return;say(k,"<b>"+esc(String(d.n||"Player").slice(0,16))+" [Lv "+(+d.lv||1)+"]</b>: "+esc(m));if(k=="s")bub[msg.peer]={m,t:Date.now()}}
+async function initNet(){try{if(!window.claude||!claude.use)return;R=await claude.use("room");if(!R)return;gr=await R.join("global");gr.on("chat",m=>rc("g",m));
+gr.on("ev",m=>{const d=m.data;if(m.isMe||!d)return;ev={name:String(d.name||"Event").slice(0,30),mult:Math.min(10,Math.max(1,+d.mult||1)),until:+d.until||0};hud();toast("Event: "+ev.name)});say("g","<i>Connected to global chat</i>");if(tab=="net")netp($("pan"))}catch(e){R=null}}
+function pres(){if(!sr||!S)return;const o={n:S.user,lv:S.lv,b:S.biome,z:zone?1:0,fx:FX,fy:FY},j=JSON.stringify(o);if(j==pres0)return;pres0=j;sr.presence(o).catch(()=>{})}
+async function joinSrv(label,rn){if(sr){try{await sr.leave()}catch(e){}sr=null;PL=[]}srv=label;logs.s=[];bub={};
+if(label!="Solo"){if(!R)say("s","<i>Realtime is not available here. Showing simulated players.</i>");else try{sr=await R.join(rn||"srv:"+label);sr.on("chat",m=>rc("s",m));sr.onPeers(c=>{PL=[...c.peers];hud();if(tab=="net")netp($("pan"))});PL=[...sr.peers()];pres0="";pres();say("s","<i>Joined "+esc(label)+"</i>")}catch(e){sr=null;toast("Could not join that server.")}}
+hud();if(tab=="net")netp($("pan"))}
+setInterval(()=>{if(!R&&srv!="Solo")say("s","<b>"+["Nova","Kairo","Blaze","Mika","Zed"][Math.random()*5|0]+"</b> (sim): "+["caught a rare one!","anyone near biome "+(Math.random()*90+1|0)+"?","gg"][Math.random()*3|0])},7000);
+function netp(p){const where=q=>+q.z?"Biome "+(+q.b||1):"Safe Area";
+p.innerHTML=`<h3>Online</h3><p style="color:var(--m)">${R?"Live: players in the same server see each other and chat. Global chat reaches every server.":"Realtime is not available in this view, so servers use simulated players."}</p><div class="row"><button class="${srv=="Solo"?"on":""}" data-a="solo">Solo</button>`+SV.map(s=>`<button class="${srv==s?"on":""}" data-a="join" data-v="${s}">${s}</button>`).join("")+`</div><div class="row"><input id="pc" placeholder="Private room code" style="width:150px"><button data-a="prv">Join private room</button></div>`+
+`<div class="row"><b>Players in ${esc(srv)}:</b> ${esc(S.user)} (you, Lv ${S.lv})`+PL.filter(x=>!x.isMe).map(x=>{const q=x.presence||{};return `<span class="cell">${esc(String(q.n||"Player").slice(0,16))} Lv ${+q.lv||1} - ${where(q)}</span>`}).join("")+`</div>`+
+`<div class="row"><button class="${chTab=="g"?"on":""}" data-a="ct" data-v="g">Global chat</button><button class="${chTab=="s"?"on":""}" data-a="ct" data-v="s">Server chat</button></div><div id="chat"></div><div class="row"><input id="ci" placeholder="Message" maxlength="140" style="flex:1"><button data-a="sc">Send</button></div>`;paintChat()}
+function sc(){const el=$("ci"),v=el.value.trim().slice(0,140);if(!v)return;const r=chTab=="g"?gr:sr;if(chTab=="s"&&!sr&&R)return toast("Join a server first.");
+say(chTab,"<b>"+esc(S.user)+" (you)</b>: "+esc(v));if(chTab=="s")bub.me={m:v,t:Date.now()};if(r)r.emit("chat",{n:S.user,lv:S.lv,m:v}).catch(()=>toast("Chat blocked: players need Contributor access to this page."));el.value=""}
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="ci")sc()});
+const hh=id=>Math.abs([...String(id)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%360;
+function avatar(x,y,h,label,b){cx.fillStyle=`hsl(${h},70%,55%)`;cx.beginPath();cx.arc(x,y,13,0,7);cx.fill();cx.fillRect(x-7,y+12,14,22);cx.fillStyle="#fff";cx.font="12px sans-serif";cx.textAlign="center";cx.fillText(label,x,y-20);
+if(b&&Date.now()-b.t<6000){const m=b.m.slice(0,30),w=cx.measureText(m).width+14;cx.fillStyle="#000b";cx.fillRect(x-w/2,y-48,w,20);cx.fillStyle="#fff";cx.fillText(m,x,y-34)}}
+function drawPeers(){if(!S)return;for(const p of PL){if(p.isMe)continue;const q=p.presence||{};if(zone?!(+q.z&&+q.b==S.biome):+q.z)continue;
+avatar(W*Math.min(.95,Math.max(.05,+q.fx||.5)),H*Math.min(.9,Math.max(.6,+q.fy||.7)),hh(p.peer),String(q.n||"Player").slice(0,16)+" Lv"+(+q.lv||1),bub[p.peer])}
+if(!zone)avatar(W*FX,H*FY,40,S.user+" (you) Lv"+S.lv,bub.me)}
+/* level */
+function profp(p){p.innerHTML=`<h3>Level ${S.lv} / 100</h3><p>Each level costs 1,000,000 coins. Every level adds 3% to your catch chance.</p><p>Coins: ${S.coins.toLocaleString("en-US")} / 1,000,000</p><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,S.coins/1e4)}%"></i></div><button data-a="lvl">Level up (1,000,000 coins)</button>`}
+function lvl(){if(S.lv>=100)return toast("Max level reached.");if(S.coins<1e6)return toast("You need 1,000,000 coins to level up.");S.coins-=1e6;S.lv++;save();hud();toast("LEVEL UP! You are now level "+S.lv);if(tab=="prof")profp($("pan"))}
+/* dev */
+function devp(p){p.innerHTML=`<h3>Developer Panel</h3><div class="row"><input id="en" placeholder="Event name" value="Feast Frenzy"><select id="em"><option>2</option><option>3</option><option>5</option></select> x luck <input id="et" type="number" value="10" style="width:70px"> min <button data-a="mk">Launch Event</button></div><div class="row"><button data-a="coins">+10000 coins</button><button data-a="mil">+1,000,000 coins</button><button data-a="food">+50 all food</button><button data-a="endev">End event</button></div>`}
+function mkev(){ev={name:$("en").value||"Event",mult:+$("em").value,until:Date.now()+(+$("et").value||10)*6e4};say("g","<b>SYSTEM</b>: Event "+esc(ev.name)+" x"+ev.mult+" is live!");hud();toast("Event launched.");if(gr)gr.emit("ev",ev).catch(()=>toast("Event is local only: broadcasting needs the page owner account."))}
+setInterval(()=>{if(dev&&gr&&ev&&ev.until>Date.now())gr.emit("ev",ev).catch(()=>{})},20000);
+/* gameplay */
+function setup(){A=[];P=[];if(zone)for(let k=0;k<5;k++)spawn()}
+function spawn(){const b=S.biome,r=Math.random(),i=Math.max(0,Math.min(127,Math.floor((b-1)*1.28+3-r*r*10)));A.push({i,x:W*(.4+Math.random()*.55),y:H*(.6+Math.random()*.25),v:(Math.random()-.5)*50,ph:Math.random()*9})}
+cv.addEventListener("pointerdown",e=>{if(!S||!zone||tab)return;if(S.food[S.sel]<1)return toast("Out of that food. Buy more in the Safe Area.");S.food[S.sel]--;P.push({x:W*.14,y:H*.7,tx:e.clientX,ty:e.clientY,t:0});hud()});
+async function spell(n,i){const r=$("rev");r.style.display="block";r.style.color=RC[tier(i)];let s="";r.innerHTML=`<b></b><div>${RN[tier(i)]}</div>`;
+for(const c of n){s+=c==" "?"&nbsp;&nbsp;":c.toUpperCase()+" ";r.firstChild.innerHTML=s;await new Promise(z=>setTimeout(z,130))}await new Promise(z=>setTimeout(z,1400));r.style.display="none"}
+function hit(p){let best=null,bd=70;A.forEach(a=>{const d=Math.hypot(a.x-p.tx,a.y-p.ty);if(d<bd){bd=d;best=a}});if(!best)return;
+const t=tier(best.i),m=ev&&ev.until>Date.now()?ev.mult:1,ch=Math.min(.95,Math.max(.05,(.3+F[S.sel][1]*.17-t*.12)*m*(1+.03*(S.lv-1))));
+A.splice(A.indexOf(best),1);spawn();
+if(Math.random()<ch){const nw=!S.got[best.i];S.got[best.i]++;S.coins+=5*(t+1)**2+(nw?25:0);spell(N[best.i],best.i);toast(nw?"NEW animal discovered!":"Caught again.")}else toast("It ran away...");save();hud()}
+function dr(i,x,y,s,f){const h=i*2.8%360,t=tier(i);cx.save();cx.translate(x,y);cx.scale(f,1);
+cx.fillStyle="rgba(0,0,0,.3)";cx.beginPath();cx.ellipse(0,s*.9,s,s*.25,0,0,7);cx.fill();
+if(t>=4){cx.shadowColor=RC[t];cx.shadowBlur=24}
+const g=cx.createRadialGradient(-s*.3,-s*.3,2,0,0,s*1.2);g.addColorStop(0,`hsl(${h},75%,72%)`);g.addColorStop(1,`hsl(${h},70%,35%)`);cx.fillStyle=g;
+cx.beginPath();cx.ellipse(0,0,s,s*.8,0,0,7);cx.fill();
+const e=i%3;cx.beginPath();if(e==0){cx.moveTo(-s*.6,-s*.5);cx.lineTo(-s*.4,-s*1.2);cx.lineTo(-s*.1,-s*.7);cx.moveTo(s*.1,-s*.7);cx.lineTo(s*.4,-s*1.2);cx.lineTo(s*.6,-s*.5)}else if(e==1){cx.arc(-s*.5,-s*.7,s*.3,0,7);cx.arc(s*.5,-s*.7,s*.3,0,7)}else{cx.moveTo(-s*.4,-s*.7);cx.lineTo(-s*.8,-s*1.3);cx.lineTo(-s*.1,-s*.8);cx.moveTo(s*.4,-s*.7);cx.lineTo(s*.8,-s*1.3);cx.lineTo(s*.1,-s*.8)}cx.fill();cx.shadowBlur=0;
+cx.fillStyle="#fff";cx.beginPath();cx.arc(s*.3,-s*.15,s*.2,0,7);cx.arc(s*.65,-s*.15,s*.17,0,7);cx.fill();cx.fillStyle="#111";cx.beginPath();cx.arc(s*.35,-s*.15,s*.09,0,7);cx.arc(s*.68,-s*.15,s*.08,0,7);cx.fill();cx.restore()}
+function scene(){const b=zone?S.biome:0,h=zone?b*3.6:210,sk=cx.createLinearGradient(0,0,0,H);sk.addColorStop(0,`hsl(${h},60%,${zone?18:12}%)`);sk.addColorStop(.6,`hsl(${h+30},55%,${zone?42:24}%)`);sk.addColorStop(1,`hsl(${h},40%,12%)`);cx.fillStyle=sk;cx.fillRect(0,0,W,H);
+cx.fillStyle="#fff";for(let k=0;k<50;k++){cx.globalAlpha=.3+.4*Math.sin(T*2+k);cx.fillRect(k*97%W,k*53%(H*.4),2,2)}cx.globalAlpha=1;
+for(let L=0;L<3;L++){cx.fillStyle=`hsl(${h+L*15},45%,${14+L*7}%)`;cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=20)cx.lineTo(x,H*(.5+L*.08)-Math.abs(Math.sin(x*.004*(L+1)+b))*H*.18);cx.lineTo(W,H);cx.fill()}
+const gr=cx.createLinearGradient(0,H*.68,0,H);gr.addColorStop(0,`hsl(${h+10},45%,30%)`);gr.addColorStop(1,`hsl(${h+10},40%,10%)`);cx.fillStyle=gr;cx.fillRect(0,H*.7,W,H*.3)}
+function loop(t){T=(t||0)/1000;scene();
+if(!zone){const cxm=W*.5,cy=H*.62;cx.strokeStyle="#27d3ff";cx.lineWidth=3;cx.shadowColor="#27d3ff";cx.shadowBlur=24;for(let k=0;k<3;k++){cx.beginPath();cx.ellipse(cxm,cy+k*10,Math.min(W*.4,320)-k*30,60-k*8,0,0,7);cx.stroke()}cx.shadowBlur=0;
+cx.fillStyle="#eef2ff";cx.font="900 22px Impact,sans-serif";cx.textAlign="center";cx.fillText("SAFE AREA",cxm,cy-90);cx.font="14px sans-serif";cx.fillStyle="#8d9ab8";cx.fillText(bn(S.biome)+" lies ahead. Buy food, then enter the throw zone.",cxm,cy-66)}
+else{cx.fillStyle="#fff";cx.font="900 20px Impact,sans-serif";cx.textAlign="center";cx.fillText(`BIOME ${S.biome}: ${bn(S.biome).toUpperCase()}`,W/2,H*.2);cx.font="13px sans-serif";cx.fillStyle="#ffffffaa";cx.fillText("Pick food, then tap an animal to throw",W/2,H*.2+20);
+cx.fillStyle="#27d3ff33";cx.fillRect(0,H*.55,W*.22,H*.45);cx.fillStyle="#27d3ff";cx.fillText("SAFE",W*.11,H*.57)}
+const dt=1/60;
+if(zone){A.forEach(a=>{a.x+=a.v*dt;if(a.x<W*.3||a.x>W*.95)a.v*=-1;a.ph+=dt*3;a.y+=Math.sin(a.ph)*.3;const tr=tier(a.i);dr(a.i,a.x,a.y,16+tr*4,a.v>0?1:-1);cx.textAlign="center";cx.font="11px sans-serif";cx.fillStyle=RC[tr];cx.fillText(RN[tr],a.x,a.y-30-tr*4)});
+P=P.filter(p=>{p.t+=dt*2;const k=Math.min(1,p.t),x=W*.14+(p.tx-W*.14)*k,y=p.y+(p.ty-p.y)*k-Math.sin(k*Math.PI)*120;cx.font="26px serif";cx.textAlign="center";cx.fillText(F[S.sel][3],x,y);if(k>=1){hit(p);return false}return true});
+cx.fillStyle="#ffb020";cx.beginPath();cx.arc(W*.14,H*.7,16,0,7);cx.fill();cx.fillStyle="#fff";cx.fillRect(W*.14-8,H*.7+14,16,28)}
+drawPeers();requestAnimationFrame(loop)}
+</script></body></html>
